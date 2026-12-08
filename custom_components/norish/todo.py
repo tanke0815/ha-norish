@@ -22,9 +22,27 @@ from .coordinator import NorishGroceryCoordinator
 from .entity import norish_device
 
 
+UNITS_DE = {
+    "gram": "g", "grams": "g", "kilogram": "kg", "kilograms": "kg",
+    "milligram": "mg", "milliliter": "ml", "milliliters": "ml",
+    "liter": "l", "liters": "l", "centiliter": "cl", "deciliter": "dl",
+    "teaspoon": "TL", "teaspoons": "TL", "tablespoon": "EL", "tablespoons": "EL",
+    "cup": "Tasse", "cups": "Tassen", "pinch": "Prise", "pinches": "Prisen",
+    "piece": "Stück", "pieces": "Stück", "clove": "Zehe", "cloves": "Zehen",
+    "stick": "Stange", "sticks": "Stangen", "bulb": "Knolle", "bulbs": "Knollen",
+    "can": "Dose", "cans": "Dosen", "package": "Packung", "packages": "Packungen",
+    "bunch": "Bund", "bunches": "Bund", "slice": "Scheibe", "slices": "Scheiben",
+    "head": "Kopf", "heads": "Köpfe", "sprig": "Zweig", "sprigs": "Zweige",
+    "handful": "Handvoll", "dash": "Spritzer", "jar": "Glas", "jars": "Gläser",
+    "bottle": "Flasche", "bottles": "Flaschen", "bag": "Beutel", "bags": "Beutel",
+    "leaf": "Blatt", "leaves": "Blätter", "cube": "Würfel", "cubes": "Würfel",
+}
+
+
 def _amount(item: dict[str, Any]) -> str | None:
     amount = item.get("amount")
     unit = item.get("unit") or ""
+    unit = UNITS_DE.get(unit.strip().lower(), unit)
     if amount in (None, "", 0):
         return unit or None
     try:

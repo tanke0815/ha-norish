@@ -8,7 +8,13 @@ import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_API_KEY, CONF_URL, Platform
-from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+    callback,
+)
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -109,6 +115,24 @@ async def async_setup_entry(hass: HomeAssistant, entry: NorishConfigEntry) -> bo
     await plan.async_config_entry_first_refresh()
 
     entry.runtime_data = NorishData(api=api, groceries=groceries, plan=plan)
+
+    # A recipe ingredient we cannot place means the plan changed: refresh it
+    # now instead of waiting up to 10 minutes. Each id is tried once.
+    tried: set[str] = set()
+
+    @callback
+    def _check_unknown_ingredients() -> None:
+        sources = plan.data.ingredient_sources if plan.data else {}
+        unknown = {
+            g["recipeIngredientId"]
+            for g in groceries.data or []
+            if g.get("recipeIngredientId") and g["recipeIngredientId"] not in sources
+        } - tried
+        if unknown:
+            tried.update(unknown)
+            hass.async_create_task(plan.async_request_refresh())
+
+    entry.async_on_unload(groceries.async_add_listener(_check_unknown_ingredients))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
