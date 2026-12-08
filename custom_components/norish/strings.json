@@ -123,10 +123,11 @@
     "step": {
       "init": {
         "title": "Kitchen dashboard",
-        "description": "Optional: keeps existing helpers in sync with Norish. Leave empty to disable.",
+        "description": "Store for new items and optional kitchen dashboard bridge. Empty = off.",
         "data": {
           "plan_helper_prefix": "Plan helper prefix (e.g. essen_plan_ for input_text.essen_plan_0…6)",
-          "dish_list": "Dish list (to-do)"
+          "dish_list": "Dish list (to-do)",
+          "default_store": "Store for items added from Home Assistant"
         }
       }
     }

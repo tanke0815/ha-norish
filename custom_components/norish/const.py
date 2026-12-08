@@ -41,5 +41,6 @@ ATTR_TITLE = "title"
 # Options: bridge to the kitchen dashboard helpers (empty = off)
 CONF_PLAN_PREFIX = "plan_helper_prefix"
 CONF_DISH_LIST = "dish_list"
+CONF_DEFAULT_STORE = "default_store"
 CONF_IMAGE_KEY = "image_key"
 IMAGE_URL = "/api/norish/image/{}"

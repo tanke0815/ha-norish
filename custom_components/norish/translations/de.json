@@ -123,10 +123,11 @@
     "step": {
       "init": {
         "title": "Küchen-Dashboard",
-        "description": "Optional: gleicht vorhandene Helfer mit Norish ab. Leer lassen = aus.",
+        "description": "Laden für neue Einträge und optional die Brücke zum Küchen-Dashboard. Leere Felder = aus.",
         "data": {
           "plan_helper_prefix": "Präfix der Wochenplan-Helfer (z. B. essen_plan_ für input_text.essen_plan_0…6)",
-          "dish_list": "Gerichteliste (To-do)"
+          "dish_list": "Gerichteliste (To-do)",
+          "default_store": "Laden für neue Einträge aus Home Assistant (Sprache, Dashboard)"
         }
       }
     }

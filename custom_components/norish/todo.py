@@ -17,7 +17,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import NorishConfigEntry, NorishData
 from .api import NorishApiError
-from .const import WEEKDAYS_DE
+from .const import CONF_DEFAULT_STORE, WEEKDAYS_DE
 from .coordinator import NorishGroceryCoordinator
 from .entity import norish_device
 
@@ -76,6 +76,7 @@ class NorishShoppingList(CoordinatorEntity[NorishGroceryCoordinator], TodoListEn
         super().__init__(data.groceries)
         self._data = data
         self._attr_unique_id = f"{entry.entry_id}_shopping_list"
+        self._default_store = entry.options.get(CONF_DEFAULT_STORE, "")
         self._attr_device_info = norish_device(entry, data.api.base_url)
 
     async def async_added_to_hass(self) -> None:
@@ -132,7 +133,9 @@ class NorishShoppingList(CoordinatorEntity[NorishGroceryCoordinator], TodoListEn
 
     async def async_create_todo_item(self, item: TodoItem) -> None:
         try:
-            await self._data.api.add_grocery(item.summary or "")
+            await self._data.api.add_grocery(
+                item.summary or "", store_id=self._default_store or None
+            )
         except NorishApiError as err:
             raise HomeAssistantError(f"Norish: {err}") from err
         await self.coordinator.async_refresh()
@@ -143,7 +146,12 @@ class NorishShoppingList(CoordinatorEntity[NorishGroceryCoordinator], TodoListEn
         try:
             if item.summary and item.summary != grocery.get("name"):
                 # Norish cannot rename; replace the entry instead.
-                await api.add_grocery(item.summary, grocery.get("amount"), grocery.get("unit"))
+                await api.add_grocery(
+                    item.summary,
+                    grocery.get("amount"),
+                    grocery.get("unit"),
+                    store_id=grocery.get("storeId") or self._default_store or None,
+                )
                 await api.delete_grocery(grocery["id"], grocery.get("version", 0))
             else:
                 done = item.status == TodoItemStatus.COMPLETED

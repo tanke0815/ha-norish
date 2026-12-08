@@ -15,7 +15,7 @@ from homeassistant.const import CONF_API_KEY, CONF_URL
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import NorishApi, NorishAuthError, NorishConnectionError, NorishApiError
-from .const import CONF_DISH_LIST, CONF_PLAN_PREFIX, DOMAIN
+from .const import CONF_DEFAULT_STORE, CONF_DISH_LIST, CONF_PLAN_PREFIX, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -99,11 +99,30 @@ class NorishOptionsFlow(OptionsFlow):
                 data={
                     CONF_PLAN_PREFIX: (user_input.get(CONF_PLAN_PREFIX) or "").strip(),
                     CONF_DISH_LIST: user_input.get(CONF_DISH_LIST) or "",
+                    CONF_DEFAULT_STORE: "" if user_input.get(CONF_DEFAULT_STORE) in (None, "-") else user_input[CONF_DEFAULT_STORE],
                 }
             )
         opts = self.config_entry.options
+        stores: list[dict[str, Any]] = []
+        data = getattr(self.config_entry, "runtime_data", None)
+        if data is not None:
+            try:
+                stores = await data.api.get_stores()
+            except NorishApiError:
+                stores = []
+        store_opts = [selector.SelectOptionDict(value="-", label="Kein Laden")] + [
+            selector.SelectOptionDict(value=str(s["id"]), label=str(s.get("name") or s["id"]))
+            for s in stores
+            if s.get("id")
+        ]
         schema = vol.Schema(
             {
+                vol.Optional(
+                    CONF_DEFAULT_STORE,
+                    default=opts.get(CONF_DEFAULT_STORE) or "-",
+                ): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=store_opts, mode=selector.SelectSelectorMode.DROPDOWN)
+                ),
                 vol.Optional(
                     CONF_PLAN_PREFIX,
                     description={"suggested_value": opts.get(CONF_PLAN_PREFIX, "")},

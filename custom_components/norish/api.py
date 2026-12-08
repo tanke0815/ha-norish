@@ -98,11 +98,16 @@ class NorishApi:
         return extract_list(await self._request("GET", "/groceries"), "groceries", "items")
 
     async def add_grocery(
-        self, name: str, amount: float | None = None, unit: str | None = None
+        self,
+        name: str,
+        amount: float | None = None,
+        unit: str | None = None,
+        store_id: str | None = None,
     ) -> list[dict[str, Any]]:
-        data = await self._request(
-            "POST", "/groceries", json={"name": name, "amount": amount, "unit": unit}
-        )
+        body: dict[str, Any] = {"name": name, "amount": amount, "unit": unit}
+        if store_id:
+            body["storeId"] = store_id
+        data = await self._request("POST", "/groceries", json=body)
         return extract_list(data, "groceries", "items")
 
     async def set_grocery_done(self, grocery_id: str, version: int, done: bool) -> Any:
