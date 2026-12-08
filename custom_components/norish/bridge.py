@@ -20,8 +20,8 @@ import json
 import logging
 from typing import Any
 
-from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -64,11 +64,7 @@ class KitchenBridge:
         if self.prefix:
             helpers = [f"input_text.{self.prefix}{i}" for i in range(7)]
             self._unsubs.append(
-                self.hass.bus.async_listen(
-                    EVENT_STATE_CHANGED,
-                    self._on_state,
-                    event_filter=lambda ev: ev.data.get("entity_id") in helpers,
-                )
+                async_track_state_change_event(self.hass, helpers, self._on_state)
             )
             self._unsubs.append(self.data.plan.async_add_listener(self._on_plan))
         if self.dish_list:

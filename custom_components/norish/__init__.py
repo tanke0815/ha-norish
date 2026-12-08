@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import logging
 import secrets
 from typing import Any
 
@@ -47,6 +48,8 @@ from .coordinator import (
     NorishRecipeCoordinator,
 )
 from .views import NorishImageView
+
+_LOGGER = logging.getLogger(__name__)
 
 PLATFORMS = [Platform.CALENDAR, Platform.IMAGE, Platform.SENSOR, Platform.TODO]
 
@@ -192,7 +195,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: NorishConfigEntry) -> bo
         bridge = KitchenBridge(hass, entry.entry_id, entry.runtime_data, prefix, dish_list)
         entry.runtime_data.bridge = bridge
         entry.async_on_unload(bridge.stop)
-        await bridge.async_start()
+        try:
+            await bridge.async_start()
+        except Exception:  # noqa: BLE001 - the bridge must never take the rest down
+            _LOGGER.exception("Küchen-Brücke nicht gestartet")
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
