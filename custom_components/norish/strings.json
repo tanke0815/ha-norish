@@ -1,0 +1,105 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Norish",
+        "description": "Address of your Norish instance and an API key (Norish → Settings).",
+        "data": {
+          "url": "URL",
+          "api_key": "API key"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Norish",
+        "description": "The API key is no longer accepted. Please enter a new one.",
+        "data": {
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach Norish.",
+      "invalid_auth": "API key rejected.",
+      "unknown": "Unexpected answer from Norish."
+    },
+    "abort": {
+      "already_configured": "This Norish instance is already set up.",
+      "reauth_successful": "New key saved."
+    }
+  },
+  "entity": {
+    "todo": {
+      "shopping_list": {
+        "name": "Shopping list"
+      }
+    },
+    "calendar": {
+      "meal_plan": {
+        "name": "Meal plan"
+      }
+    },
+    "sensor": {
+      "meal_today": {
+        "name": "Today"
+      },
+      "meal_tomorrow": {
+        "name": "Tomorrow"
+      },
+      "open_items": {
+        "name": "Open items"
+      }
+    },
+    "image": {
+      "meal_today_image": {
+        "name": "Today image"
+      },
+      "meal_tomorrow_image": {
+        "name": "Tomorrow image"
+      }
+    }
+  },
+  "selector": {
+    "slot": {
+      "options": {
+        "Breakfast": "Breakfast",
+        "Lunch": "Lunch",
+        "Dinner": "Dinner",
+        "Snack": "Snack"
+      }
+    }
+  },
+  "services": {
+    "import_recipe": {
+      "name": "Import recipe",
+      "description": "Imports a recipe from a link into Norish.",
+      "fields": {
+        "url": {
+          "name": "URL",
+          "description": "Link to the recipe."
+        }
+      }
+    },
+    "plan_meal": {
+      "name": "Plan meal",
+      "description": "Adds a recipe or a note to the meal plan.",
+      "fields": {
+        "date": {
+          "name": "Date",
+          "description": "Day"
+        },
+        "slot": {
+          "name": "Meal",
+          "description": "Meal slot"
+        },
+        "recipe_id": {
+          "name": "Recipe ID",
+          "description": "Norish recipe ID"
+        },
+        "title": {
+          "name": "Note",
+          "description": "Free text instead of a recipe"
+        }
+      }
+    }
+  }
+}

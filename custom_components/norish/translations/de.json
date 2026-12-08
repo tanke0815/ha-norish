@@ -1,0 +1,105 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Norish",
+        "description": "Adresse deiner Norish-Instanz und API-Schlüssel (Norish → Einstellungen).",
+        "data": {
+          "url": "Adresse",
+          "api_key": "API-Schlüssel"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Norish",
+        "description": "Der API-Schlüssel wird nicht mehr akzeptiert. Bitte einen neuen eingeben.",
+        "data": {
+          "api_key": "API-Schlüssel"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Norish ist nicht erreichbar.",
+      "invalid_auth": "API-Schlüssel wird nicht akzeptiert.",
+      "unknown": "Unerwartete Antwort von Norish."
+    },
+    "abort": {
+      "already_configured": "Diese Norish-Instanz ist schon eingerichtet.",
+      "reauth_successful": "Neuer Schlüssel gespeichert."
+    }
+  },
+  "entity": {
+    "todo": {
+      "shopping_list": {
+        "name": "Einkaufsliste"
+      }
+    },
+    "calendar": {
+      "meal_plan": {
+        "name": "Essensplan"
+      }
+    },
+    "sensor": {
+      "meal_today": {
+        "name": "Heute"
+      },
+      "meal_tomorrow": {
+        "name": "Morgen"
+      },
+      "open_items": {
+        "name": "Offene Einkäufe"
+      }
+    },
+    "image": {
+      "meal_today_image": {
+        "name": "Heute Bild"
+      },
+      "meal_tomorrow_image": {
+        "name": "Morgen Bild"
+      }
+    }
+  },
+  "selector": {
+    "slot": {
+      "options": {
+        "Breakfast": "Frühstück",
+        "Lunch": "Mittagessen",
+        "Dinner": "Abendessen",
+        "Snack": "Snack"
+      }
+    }
+  },
+  "services": {
+    "import_recipe": {
+      "name": "Rezept importieren",
+      "description": "Importiert ein Rezept per Link in Norish.",
+      "fields": {
+        "url": {
+          "name": "URL",
+          "description": "Link zum Rezept (Webseite, YouTube, Instagram …)."
+        }
+      }
+    },
+    "plan_meal": {
+      "name": "Essen einplanen",
+      "description": "Setzt ein Rezept oder eine Notiz in den Essensplan.",
+      "fields": {
+        "date": {
+          "name": "Datum",
+          "description": "Tag"
+        },
+        "slot": {
+          "name": "Mahlzeit",
+          "description": "Frühstück, Mittag, Abend oder Snack"
+        },
+        "recipe_id": {
+          "name": "Rezept-ID",
+          "description": "ID des Rezepts in Norish"
+        },
+        "title": {
+          "name": "Notiz",
+          "description": "Freitext statt Rezept, z. B. „Pizza bestellen“"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+import_recipe:
+  fields:
+    url:
+      required: true
+      example: "https://www.chefkoch.de/rezepte/..."
+      selector:
+        text:
+          type: url
+plan_meal:
+  fields:
+    date:
+      required: true
+      selector:
+        date:
+    slot:
+      required: true
+      default: Dinner
+      selector:
+        select:
+          translation_key: slot
+          options:
+            - Breakfast
+            - Lunch
+            - Dinner
+            - Snack
+    recipe_id:
+      selector:
+        text:
+    title:
+      selector:
+        text:
