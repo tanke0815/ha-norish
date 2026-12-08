@@ -47,6 +47,9 @@
       },
       "open_items": {
         "name": "Open items"
+      },
+      "recipes": {
+        "name": "Recipes"
       }
     },
     "image": {
@@ -112,6 +115,18 @@
         "force_ai": {
           "name": "Force AI",
           "description": "Parse with AI"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kitchen dashboard",
+        "description": "Optional: keeps existing helpers in sync with Norish. Leave empty to disable.",
+        "data": {
+          "plan_helper_prefix": "Plan helper prefix (e.g. essen_plan_ for input_text.essen_plan_0…6)",
+          "dish_list": "Dish list (to-do)"
         }
       }
     }

@@ -9,6 +9,7 @@ DOMAIN = "norish"
 GROCERY_SCAN_INTERVAL = timedelta(seconds=60)
 PLAN_SCAN_INTERVAL = timedelta(minutes=10)
 RECIPE_CACHE_TTL = timedelta(hours=1)
+RECIPE_SCAN_INTERVAL = timedelta(minutes=15)
 
 # Planned recipes that are loaded for the shopping list notes and sensors.
 PLAN_DAYS_BACK = 7
@@ -36,3 +37,9 @@ ATTR_DATE = "date"
 ATTR_SLOT = "slot"
 ATTR_RECIPE_ID = "recipe_id"
 ATTR_TITLE = "title"
+
+# Options: bridge to the kitchen dashboard helpers (empty = off)
+CONF_PLAN_PREFIX = "plan_helper_prefix"
+CONF_DISH_LIST = "dish_list"
+CONF_IMAGE_KEY = "image_key"
+IMAGE_URL = "/api/norish/image/{}"

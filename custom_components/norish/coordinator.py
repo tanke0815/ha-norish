@@ -22,6 +22,7 @@ from .const import (
     PLAN_DAYS_BACK,
     PLAN_SCAN_INTERVAL,
     RECIPE_CACHE_TTL,
+    RECIPE_SCAN_INTERVAL,
     SLOTS,
 )
 
@@ -165,3 +166,61 @@ class NorishPlanCoordinator(DataUpdateCoordinator[PlanData]):
             return None
         day = dt_util.now().date() + timedelta(days=offset)
         return main_meal(self.data.for_day(day))
+
+
+def pick_image(recipe: dict[str, Any]) -> str | None:
+    """First usable image path of a recipe, whatever shape Norish sends."""
+    for key in ("recipeImage", "image", "imageUrl", "thumbnail", "coverImage"):
+        value = recipe.get(key)
+        if isinstance(value, str) and value:
+            return value
+        if isinstance(value, dict):
+            for k in ("url", "path", "src", "image"):
+                if isinstance(value.get(k), str) and value[k]:
+                    return value[k]
+    images = recipe.get("images")
+    if isinstance(images, list):
+        for img in images:
+            if isinstance(img, str) and img:
+                return img
+            if isinstance(img, dict):
+                for k in ("url", "path", "src", "image"):
+                    if isinstance(img.get(k), str) and img[k]:
+                        return img[k]
+    return None
+
+
+def recipe_name(recipe: dict[str, Any]) -> str:
+    return str(recipe.get("name") or recipe.get("title") or "").strip()
+
+
+class NorishRecipeCoordinator(DataUpdateCoordinator[list[dict[str, Any]]]):
+    """All recipes as a light list: id, name, image path."""
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, api: NorishApi) -> None:
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=f"{DOMAIN} recipes",
+            update_interval=RECIPE_SCAN_INTERVAL,
+        )
+        self.api = api
+        self.sample_keys: list[str] = []
+
+    async def _async_update_data(self) -> list[dict[str, Any]]:
+        try:
+            raw = await self.api.search_recipes()
+        except NorishAuthError as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
+        except NorishApiError as err:
+            raise UpdateFailed(str(err)) from err
+        if raw:
+            self.sample_keys = sorted(raw[0].keys())
+        out = []
+        for rec in raw:
+            rid = rec.get("id")
+            name = recipe_name(rec)
+            if rid and name:
+                out.append({"id": str(rid), "name": name, "image": pick_image(rec)})
+        return out

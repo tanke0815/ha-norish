@@ -13,7 +13,13 @@ from homeassistant.util import dt as dt_util
 
 from . import NorishConfigEntry, NorishData
 from .const import SLOT_NAMES_DE
-from .coordinator import NorishGroceryCoordinator, NorishPlanCoordinator, item_name
+from .const import IMAGE_URL
+from .coordinator import (
+    NorishGroceryCoordinator,
+    NorishPlanCoordinator,
+    NorishRecipeCoordinator,
+    item_name,
+)
 from .entity import norish_device
 
 
@@ -28,6 +34,7 @@ async def async_setup_entry(
             NorishMealSensor(entry, data, 0, "meal_today"),
             NorishMealSensor(entry, data, 1, "meal_tomorrow"),
             NorishOpenItemsSensor(entry, data),
+            NorishRecipesSensor(entry, data),
         ]
     )
 
@@ -92,3 +99,36 @@ class NorishOpenItemsSensor(CoordinatorEntity[NorishGroceryCoordinator], SensorE
         if self.coordinator.data is None:
             return None
         return sum(1 for g in self.coordinator.data if not g.get("isDone"))
+
+
+class NorishRecipesSensor(CoordinatorEntity[NorishRecipeCoordinator], SensorEntity):
+    """Number of recipes; the list (id, name, picture) as attribute."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "recipes"
+    _attr_native_unit_of_measurement = "Rezepte"
+    _unrecorded_attributes = frozenset({"recipes", "fields"})
+
+    def __init__(self, entry: NorishConfigEntry, data: NorishData) -> None:
+        super().__init__(data.recipes)
+        self._key = data.image_key
+        self._attr_unique_id = f"{entry.entry_id}_recipes"
+        self._attr_device_info = norish_device(entry, data.api.base_url)
+
+    @property
+    def native_value(self) -> int | None:
+        return None if self.coordinator.data is None else len(self.coordinator.data)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {
+            "recipes": [
+                {
+                    "id": r["id"],
+                    "name": r["name"],
+                    "image": f"{IMAGE_URL.format(r['id'])}?k={self._key}" if r.get("image") else None,
+                }
+                for r in sorted(self.coordinator.data or [], key=lambda r: r["name"].lower())
+            ],
+            "fields": self.coordinator.sample_keys,
+        }

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+import secrets
+from typing import Any
 
 import voluptuous as vol
 
@@ -34,8 +36,17 @@ from .const import (
     SERVICE_IMPORT_TEXT,
     SERVICE_PLAN_MEAL,
     SLOTS,
+    CONF_DISH_LIST,
+    CONF_IMAGE_KEY,
+    CONF_PLAN_PREFIX,
 )
-from .coordinator import NorishGroceryCoordinator, NorishPlanCoordinator
+from .bridge import KitchenBridge
+from .coordinator import (
+    NorishGroceryCoordinator,
+    NorishPlanCoordinator,
+    NorishRecipeCoordinator,
+)
+from .views import NorishImageView
 
 PLATFORMS = [Platform.CALENDAR, Platform.IMAGE, Platform.SENSOR, Platform.TODO]
 
@@ -47,13 +58,17 @@ class NorishData:
     api: NorishApi
     groceries: NorishGroceryCoordinator
     plan: NorishPlanCoordinator
+    recipes: NorishRecipeCoordinator
+    image_key: str = ""
+    bridge: Any = field(default=None)
 
 
 type NorishConfigEntry = ConfigEntry[NorishData]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the services once."""
+    """Register the services and the image view once."""
+    hass.http.register_view(NorishImageView(hass))
 
     def _data() -> NorishData:
         for entry in hass.config_entries.async_loaded_entries(DOMAIN):
@@ -135,10 +150,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: NorishConfigEntry) -> bo
     )
     groceries = NorishGroceryCoordinator(hass, entry, api)
     plan = NorishPlanCoordinator(hass, entry, api)
+    recipes = NorishRecipeCoordinator(hass, entry, api)
     await groceries.async_config_entry_first_refresh()
     await plan.async_config_entry_first_refresh()
+    await recipes.async_refresh()  # optional: no recipes must not stop the rest
 
-    entry.runtime_data = NorishData(api=api, groceries=groceries, plan=plan)
+    if not entry.data.get(CONF_IMAGE_KEY):
+        hass.config_entries.async_update_entry(
+            entry, data={**entry.data, CONF_IMAGE_KEY: secrets.token_urlsafe(24)}
+        )
+    entry.runtime_data = NorishData(
+        api=api,
+        groceries=groceries,
+        plan=plan,
+        recipes=recipes,
+        image_key=entry.data[CONF_IMAGE_KEY],
+    )
 
     # A recipe ingredient we cannot place means the plan changed: refresh it
     # now instead of waiting up to 10 minutes. Each id is tried once.
@@ -157,8 +184,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: NorishConfigEntry) -> bo
             hass.async_create_task(plan.async_request_refresh())
 
     entry.async_on_unload(groceries.async_add_listener(_check_unknown_ingredients))
+    entry.async_on_unload(entry.add_update_listener(_reload_on_options))
+
+    prefix = entry.options.get(CONF_PLAN_PREFIX, "")
+    dish_list = entry.options.get(CONF_DISH_LIST, "")
+    if prefix or dish_list:
+        bridge = KitchenBridge(hass, entry.entry_id, entry.runtime_data, prefix, dish_list)
+        entry.runtime_data.bridge = bridge
+        entry.async_on_unload(bridge.stop)
+        await bridge.async_start()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
+
+
+async def _reload_on_options(hass: HomeAssistant, entry: NorishConfigEntry) -> None:
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: NorishConfigEntry) -> bool:

@@ -143,7 +143,27 @@ class NorishApi:
             body["title"] = title
         return await self._request("POST", "/planned-recipes", json=body)
 
+    async def delete_planned(self, item_id: str, version: int) -> Any:
+        return await self._request(
+            "DELETE", f"/planned-recipes/{item_id}", params={"version": version}
+        )
+
     # Recipes ---------------------------------------------------------------
+
+    async def search_recipes(self) -> list[dict[str, Any]]:
+        """All recipes (paged through the search endpoint)."""
+        out: list[dict[str, Any]] = []
+        cursor: Any = None
+        for _ in range(20):
+            body: dict[str, Any] = {"limit": 200}
+            if cursor:
+                body["cursor"] = cursor
+            data = await self._request("POST", "/recipes/search", json=body)
+            out.extend(extract_list(data, "recipes", "items"))
+            cursor = data.get("nextCursor") if isinstance(data, dict) else None
+            if not cursor:
+                break
+        return out
 
     async def get_recipe(self, recipe_id: str) -> dict[str, Any]:
         return extract_object(await self._request("GET", f"/recipes/{recipe_id}"), "recipe")
