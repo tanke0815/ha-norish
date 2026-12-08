@@ -100,6 +100,20 @@
           "description": "Freitext statt Rezept, z. B. „Pizza bestellen“"
         }
       }
+    },
+    "import_recipe_text": {
+      "name": "Rezept aus Text importieren",
+      "description": "Legt ein Rezept aus Text, JSON-LD oder YAML in Norish an.",
+      "fields": {
+        "text": {
+          "name": "Text",
+          "description": "Rezept als Text, JSON-LD oder YAML"
+        },
+        "force_ai": {
+          "name": "KI erzwingen",
+          "description": "Mit KI auslesen statt direkt"
+        }
+      }
     }
   }
 }

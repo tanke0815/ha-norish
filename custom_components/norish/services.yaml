@@ -29,3 +29,13 @@ plan_meal:
     title:
       selector:
         text:
+import_recipe_text:
+  fields:
+    text:
+      required: true
+      selector:
+        text:
+          multiline: true
+    force_ai:
+      selector:
+        boolean:

@@ -23,12 +23,15 @@ from homeassistant.helpers.typing import ConfigType
 from .api import NorishApi, NorishApiError
 from .const import (
     ATTR_DATE,
+    ATTR_FORCE_AI,
+    ATTR_TEXT,
     ATTR_RECIPE_ID,
     ATTR_SLOT,
     ATTR_TITLE,
     ATTR_URL,
     DOMAIN,
     SERVICE_IMPORT_RECIPE,
+    SERVICE_IMPORT_TEXT,
     SERVICE_PLAN_MEAL,
     SLOTS,
 )
@@ -67,6 +70,18 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             return {"recipe_id": result.get("recipeId"), "status": result.get("status")}
         return {}
 
+    async def import_text(call: ServiceCall) -> ServiceResponse:
+        data = _data()
+        try:
+            result = await data.api.import_recipe_text(
+                call.data[ATTR_TEXT], call.data.get(ATTR_FORCE_AI, False)
+            )
+        except NorishApiError as err:
+            raise HomeAssistantError(f"Import fehlgeschlagen: {err}") from err
+        if isinstance(result, dict):
+            return {"recipe_ids": result.get("recipeIds") or [], "raw": result}
+        return {"raw": result}
+
     async def plan_meal(call: ServiceCall) -> None:
         data = _data()
         if not call.data.get(ATTR_RECIPE_ID) and not call.data.get(ATTR_TITLE):
@@ -87,6 +102,15 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         SERVICE_IMPORT_RECIPE,
         import_recipe,
         schema=vol.Schema({vol.Required(ATTR_URL): cv.url}),
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_IMPORT_TEXT,
+        import_text,
+        schema=vol.Schema(
+            {vol.Required(ATTR_TEXT): cv.string, vol.Optional(ATTR_FORCE_AI): cv.boolean}
+        ),
         supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(

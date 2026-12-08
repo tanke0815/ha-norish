@@ -148,6 +148,12 @@ class NorishApi:
     async def get_recipe(self, recipe_id: str) -> dict[str, Any]:
         return extract_object(await self._request("GET", f"/recipes/{recipe_id}"), "recipe")
 
+    async def import_recipe_text(self, text: str, force_ai: bool = False) -> Any:
+        body: dict[str, Any] = {"text": text}
+        if force_ai:
+            body["forceAI"] = True
+        return await self._request("POST", "/recipes/import/paste", json=body)
+
     async def import_recipe_url(self, url: str) -> Any:
         return await self._request("POST", "/recipes/import/url", json={"url": url})
 
