@@ -52,6 +52,7 @@ class KitchenBridge:
         self._unsubs: list[Any] = []
         self._dish_running = False
         self._dish_ids: dict[str, str] = {}
+        self._started = False
 
     # -- setup ---------------------------------------------------------------
 
@@ -72,6 +73,7 @@ class KitchenBridge:
 
         @callback
         def _started(_hass: HomeAssistant) -> None:
+            self._started = True
             if self.prefix:
                 self.hass.async_create_task(self._reconcile_all("norish"))
             if self.dish_list:
@@ -88,6 +90,8 @@ class KitchenBridge:
 
     @callback
     def _on_plan(self) -> None:
+        if not self._started:
+            return
         self.hass.async_create_task(self._reconcile_all("norish"))
 
     @callback
@@ -95,6 +99,8 @@ class KitchenBridge:
         eid = event.data["entity_id"]
         new = event.data.get("new_state")
         if new is None:
+            return
+        if not self._started:
             return
         if self._own.get(eid) == new.state:
             self._own.pop(eid, None)
@@ -133,7 +139,7 @@ class KitchenBridge:
                 day = today + timedelta(days=offset)
                 try:
                     changed_norish |= await self._reconcile(day, source)
-                except NorishApiError as err:
+                except Exception as err:  # noqa: BLE001
                     _LOGGER.warning("Plan für %s nicht abgeglichen: %s", day, err)
             # forget days that left the window
             keep = {(today + timedelta(days=o)).isoformat() for o in range(7)}
@@ -191,6 +197,8 @@ class KitchenBridge:
 
     @callback
     def _on_recipes(self) -> None:
+        if not self._started:
+            return
         self.hass.async_create_task(self._sync_dishes())
 
     async def _sync_dishes(self) -> None:

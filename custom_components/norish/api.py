@@ -125,7 +125,7 @@ class NorishApi:
         data = await self._request(
             "GET",
             "/planned-recipes",
-            params={"start": start.isoformat(), "end": end.isoformat()},
+            params={"start": start.isoformat(), "end": end.isoformat(), "include": "notes"},
         )
         return extract_list(data, "plannedRecipes", "items", "planned")
 
